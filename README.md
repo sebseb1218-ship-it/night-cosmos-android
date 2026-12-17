@@ -9,7 +9,7 @@
 
 ## 주요 기능
 
-- **내장 27편 즉시 읽기**: 앱을 처음 켜도 인터넷 없이 바로 읽을 수 있도록 `assets/www/index.html`에 기존 글 27편과 썸네일이 들어 있습니다.
+- **내장 28편 즉시 읽기**: 앱을 처음 켜도 인터넷 없이 바로 읽을 수 있도록 `assets/www/index.html`에 기존 글 28편과 썸네일이 들어 있습니다.
 - **WordPress 공개 API 자동 동기화**: 앱이 시작되거나 다시 열리면
   `https://public-api.wordpress.com/wp/v2/sites/nightcosmos.wordpress.com/posts?per_page=100&_embed=1`
   를 조회해 새 글을 목록 맨 위에 추가하고 기기에 캐시(`localStorage`)합니다. (10분 간격 제한, 100% 실패해도 저장된 이야기로 계속 동작)
@@ -35,7 +35,7 @@ app/
   src/main/
     AndroidManifest.xml       INTERNET 권한 하나만 사용
     java/com/nightcosmos/app/MainActivity.java   WebView 셸 + JS 브리지
-    assets/www/index.html     앱 UI (에디토리얼 듀얼 테마 + 내장 27편 + WordPress API 동기화 JS)
+    assets/www/index.html     앱 UI (에디토리얼 듀얼 테마 + 내장 28편 + WordPress API 동기화 JS)
     assets/www/fonts/         Hahmlet 세리프 서브셋 (woff2 + OFL 라이선스)
     assets/www/images/        내장 썸네일 + 기본 이미지
     res/                      아이콘(어댑티브·레거시·라운드), 테마, 문자열
