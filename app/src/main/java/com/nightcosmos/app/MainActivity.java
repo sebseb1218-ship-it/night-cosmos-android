@@ -217,7 +217,7 @@ public class MainActivity extends Activity {
             }
             runOnUiThread(() -> {
                 try {
-                    openExternal(Uri.parse(url));
+                    MainActivity.this.openExternal(Uri.parse(url));
                 } catch (Exception ignored) {
                 }
             });
