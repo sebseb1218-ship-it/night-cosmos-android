@@ -205,7 +205,7 @@ def main():
     small_font = ImageFont.truetype(font_sans, 22)
     d = ImageDraw.Draw(bg)
     d.text((72, 166), "Night Cosmos", font=title_font, fill=(241, 245, 249, 255))
-    d.text((76, 268), "우주아저씨의 차분한 밤하늘 이야기", font=sub_font, fill=(199, 210, 254, 255))
+    d.text((76, 268), "잠들기 전 차분히 읽는 밤하늘 이야기", font=sub_font, fill=(199, 210, 254, 255))
     d.rounded_rectangle([76, 336, 430, 382], radius=23, fill=(129, 140, 248, 46), outline=(129, 140, 248, 150), width=2)
     d.text((100, 344), "매일 저녁 새로 올라오는 우주 이야기", font=small_font, fill=(226, 232, 240, 255))
     save(bg.convert("RGB"), os.path.join(STORE, "feature-graphic-1024x500.png"))
