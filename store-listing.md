@@ -51,7 +51,7 @@
 
 | 자산 | 규격 | 파일 |
 |---|---|---|
-| 앱 아이콘 | 512 × 512 PNG, 32-bit | `store-assets/icon-512.png` |
+| 앱 아이콘 | 512 × 512 PNG, 32-bit | `store-assets/icon-512.png` (화이트 배경 파스텔 고리 행성, 원본 `icon-source-white-pastel-planet.png`) |
 | 기능 그래픽 | 1024 × 500 PNG/JPG | `store-assets/feature-graphic-1024x500.png` |
 | 휴대폰 스크린샷 (2~8장) | 최소 320px, 최대 3840px | `store-assets/screenshots-v2/` (에디토리얼 듀얼 테마 UI, 390x844 @3x) 참고 |
 

@@ -41,8 +41,9 @@ app/
     res/                      아이콘(어댑티브·레거시·라운드), 테마, 문자열
 store-listing.md              플레이스토어 등록 문구 + 개인정보처리방침 초안
 privacy-policy.md             개인정보처리방침 전문 (블로그 게시용)
-store-assets/                 스토어 아이콘 512, 기능 그래픽 1024x500, 스크린샷 (screenshots-v2 = 에디토리얼 UI)
-tools/generate_icons.py       아이콘·스토어 그래픽 재생성 스크립트 (Pillow)
+store-assets/                 스토어 아이콘 512(화이트 배경 파스텔 행성 원본 포함), 기능 그래픽 1024x500, 스크린샷 (screenshots-v2 = 에디토리얼 UI)
+tools/generate_icons.py       스토어 그래픽 재생성 스크립트 (Pillow)
+tools/pastel_icon.py          파스텔 행성 원본 → 런처·어댑티브·스토어 아이콘 렌더러
 ```
 
 ## GitHub Actions 빌드

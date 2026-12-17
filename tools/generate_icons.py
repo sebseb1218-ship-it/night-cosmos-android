@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Generates the Night Cosmos launcher icons, store graphics and the in-app
-fallback artwork with Pillow. Re-run after changing the visual design:
+"""Generates the Night Cosmos store graphics and the in-app fallback artwork
+with Pillow. Re-run after changing the visual design:
 
     python3 tools/generate_icons.py
 
+Launcher icons and the 512x512 store icon come from the pastel planet artwork
+through ``tools/pastel_icon.py`` (same command renders those too).
+
 Outputs:
-  app/src/main/res/mipmap-{mdpi..xxxhdpi}/ic_launcher(.png|_round.png)
-  app/src/main/res/drawable-{mdpi..xxxhdpi}/ic_launcher_foreground.png
-  store-assets/icon-512.png, feature-graphic-1024x500.png
+  app/src/main/res/mipmap-{mdpi..xxxhdpi}/ic_launcher(.png|_round.png)   [pastel_icon]
+  app/src/main/res/drawable-{mdpi..xxxhdpi}/ic_launcher_foreground.png   [pastel_icon]
+  store-assets/icon-512.png                                              [pastel_icon]
+  store-assets/feature-graphic-1024x500.png
   app/src/main/assets/www/images/default-cosmos.jpg
 """
 import math
@@ -15,6 +19,8 @@ import os
 import random
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+import pastel_icon
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "app", "src", "main", "res")
@@ -167,16 +173,6 @@ def downscale(img, target):
     return img.resize((target, target), Image.LANCZOS)
 
 
-def circle_crop(img):
-    w, h = img.size
-    mask = Image.new("L", (w * 2, h * 2), 0)
-    ImageDraw.Draw(mask).ellipse([0, 0, w * 2 - 1, h * 2 - 1], fill=255)
-    mask = mask.resize((w, h), Image.LANCZOS)
-    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    out.paste(img, (0, 0), mask)
-    return out
-
-
 def save(img, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     img.save(path, "PNG", optimize=True)
@@ -184,24 +180,10 @@ def save(img, path):
 
 
 def main():
-    # 1) Legacy launcher icons (API 24-25) + round variants
-    legacy_sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
-    master_legacy = render_art(1024, with_background=True)
-    for density, px in legacy_sizes.items():
-        icon = downscale(master_legacy, px).convert("RGBA")
-        save(icon, os.path.join(RES, f"mipmap-{density}", "ic_launcher.png"))
-        save(circle_crop(icon), os.path.join(RES, f"mipmap-{density}", "ic_launcher_round.png"))
+    # 1) Launcher icons (legacy + round), adaptive foreground, 512x512 store icon
+    pastel_icon.render_all()
 
-    # 2) Adaptive icon foreground (108dp canvas, artwork inside the 66dp safe zone)
-    adaptive_sizes = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
-    fg_master = render_art(864, with_background=False, scale=0.80)
-    for density, px in adaptive_sizes.items():
-        fg = downscale(fg_master, px)
-        save(fg, os.path.join(RES, f"drawable-{density}", "ic_launcher_foreground.png"))
-
-    # 3) Store assets
-    save(downscale(master_legacy, 512), os.path.join(STORE, "icon-512.png"))
-
+    # 2) Feature graphic (dark night-sky banner, keeps the procedural emblem)
     fw, fh = 1024, 500
     bg = Image.new("RGB", (fw, fh), (8, 12, 30))
     d = ImageDraw.Draw(bg)
@@ -228,7 +210,7 @@ def main():
     d.text((100, 344), "매일 저녁 새로 올라오는 우주 이야기", font=small_font, fill=(226, 232, 240, 255))
     save(bg.convert("RGB"), os.path.join(STORE, "feature-graphic-1024x500.png"))
 
-    # 4) In-app fallback card image (16:9)
+    # 3) In-app fallback card image (16:9)
     fallback = render_art(960, with_background=True).crop((0, 150, 960, 690)).resize((480, 270), Image.LANCZOS)
     os.makedirs(WWW_IMAGES, exist_ok=True)
     fallback.convert("RGB").save(os.path.join(WWW_IMAGES, "default-cosmos.jpg"), "JPEG", quality=86)
