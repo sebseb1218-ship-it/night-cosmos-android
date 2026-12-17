@@ -203,7 +203,7 @@ public class MainActivity extends Activity {
     }
 
     /** Methods exposed to the bundled web app as window.AndroidBridge. */
-    private class AppBridge {
+    public class AppBridge {
 
         @JavascriptInterface
         public void setReaderOpen(boolean open) {
