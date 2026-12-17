@@ -13,11 +13,17 @@
 - **WordPress 공개 API 자동 동기화**: 앱이 시작되거나 다시 열리면
   `https://public-api.wordpress.com/wp/v2/sites/nightcosmos.wordpress.com/posts?per_page=100&_embed=1`
   를 조회해 새 글을 목록 맨 위에 추가하고 기기에 캐시(`localStorage`)합니다. (10분 간격 제한, 100% 실패해도 저장된 이야기로 계속 동작)
-- 다크 우주 테마, 카테고리 필터(탐사선·행성/위성·별/심우주·우주쇼), 검색, "오늘 밤 우주 산책"(랜덤 읽기)
+- **에디토리얼 매거진 UI (라이트 · 다크 듀얼 테마)**: 상단 마스트헤드에 세리프 로고 + 검색·테마 전환 아이콘, 상단에 16:10 사진의 ‘오늘의 추천’ 피처드 카드, 밑줄형 카테고리 탭, 왼쪽 글·오른쪽 둥근 썸네일(88x88)의 매거진 리스트 피드.
+  - **라이트 = 페이퍼 에디토리얼** (#FAF8F4 종이 배경 / #FFFFFF 카드 / #1A1B1E 잉크 / 골드 포인트)
+  - **다크 = 차분한 밤 서재** (#11151E 슬레이트 / #181D29 카드 / #EAE2D3 크림 / 뮤트 골드 #D4B475)
+  - 해·달 아이콘으로 원터치 전환, 선택은 `localStorage`(`nc_theme`)에 저장. 저장값이 없으면 밤 시간대(19~06시) 또는 시스템 테마를 따르고, 전환 시 `AppBridge.setTheme()`로 안드로이드 상태바 아이콘 색까지 함께 바뀝니다.
+  - 세리프는 **Hahmlet(OFL)** 을 앱에 내장(`assets/www/fonts`, 사용 글자만 서브셋한 woff2 약 190KB)해 오프라인에서도 동일하게 보입니다.
+- **하단 4탭 내비게이션**: 홈(피처드 + 카테고리 탭 + 피드) · 탐색(검색, 오늘 밤 우주 산책 랜덤 추천, 카테고리·태그 모아보기) · 북마크(찜한 글) · 내 서재(독서 진도율, 읽은 글 목록, 글자 크기·서체·테마 설정, 블로그 동기화 상태와 새 글 확인)
+- 카테고리 필터(전체·탐사선·행성/위성·별/심우주·관측), 제목·요약·태그 검색
 - 즐겨찾기(찜), 읽음 표시와 독서 진도율 — 모두 기기 내부에만 저장
-- 글자 크기(A+/A-), 명조/고딕 서체 전환, 침대에서 읽기 좋은 전체 화면 리더
+- 글자 크기(작게/보통/크게), 명조/고딕 서체 전환, 읽던 테마를 그대로 따르는 전체 화면 리더
 - 외부 링크(블로그 원문·참고 자료)는 외부 브라우저로 열림
-- 뒤로가기: 리더가 열려 있으면 리더를 닫고, 아니면 앱 종료 (`OnBackInvokedCallback` 대응)
+- 뒤로가기: 리더 닫기 → 다른 탭이면 홈으로 → 그다음 앱 종료 (`OnBackInvokedCallback` 대응)
 - Android 15 엣지투엣지(시스템 바 인셋 패딩) 대응
 
 ## 프로젝트 구조
@@ -29,12 +35,13 @@ app/
   src/main/
     AndroidManifest.xml       INTERNET 권한 하나만 사용
     java/com/nightcosmos/app/MainActivity.java   WebView 셸 + JS 브리지
-    assets/www/index.html     앱 UI (내장 27편 + WordPress API 동기화 JS)
+    assets/www/index.html     앱 UI (에디토리얼 듀얼 테마 + 내장 27편 + WordPress API 동기화 JS)
+    assets/www/fonts/         Hahmlet 세리프 서브셋 (woff2 + OFL 라이선스)
     assets/www/images/        내장 썸네일 + 기본 이미지
     res/                      아이콘(어댑티브·레거시·라운드), 테마, 문자열
 store-listing.md              플레이스토어 등록 문구 + 개인정보처리방침 초안
 privacy-policy.md             개인정보처리방침 전문 (블로그 게시용)
-store-assets/                 스토어 아이콘 512, 기능 그래픽 1024x500, 스크린샷
+store-assets/                 스토어 아이콘 512, 기능 그래픽 1024x500, 스크린샷 (screenshots-v2 = 에디토리얼 UI)
 tools/generate_icons.py       아이콘·스토어 그래픽 재생성 스크립트 (Pillow)
 ```
 

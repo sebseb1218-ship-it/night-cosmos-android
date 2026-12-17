@@ -2,6 +2,7 @@ package com.nightcosmos.app;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -34,10 +35,13 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
 
     private static final String START_URL = "file:///android_asset/www/index.html";
-    private static final String BG_COLOR = "#070A14";
+    // Paper editorial (light) / quiet night study (dark) — mirrors the web UI.
+    private static final String BG_LIGHT = "#FAF8F4";
+    private static final String BG_DARK = "#11151E";
     private static final String API_HOST = "public-api.wordpress.com";
     private static final int MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
 
+    private FrameLayout rootView;
     private WebView webView;
     private volatile boolean readerOpen = false;
 
@@ -46,10 +50,12 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor(BG_COLOR));
+        boolean systemDark = isSystemNight();
+        root.setBackgroundColor(Color.parseColor(systemDark ? BG_DARK : BG_LIGHT));
+        rootView = root;
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor(BG_COLOR));
+        webView.setBackgroundColor(Color.parseColor(systemDark ? BG_DARK : BG_LIGHT));
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -92,6 +98,7 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         configureSystemBars(root);
+        applyShellTheme(systemDark);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -114,13 +121,6 @@ public class MainActivity extends Activity {
             window.setDecorFitsSystemWindows(false);
             window.setStatusBarColor(Color.TRANSPARENT);
             window.setNavigationBarColor(Color.TRANSPARENT);
-            WindowInsetsController controller = window.getInsetsController();
-            if (controller != null) {
-                controller.setSystemBarsAppearance(
-                        0,
-                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-            }
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 Insets bars = insets.getInsets(
                         WindowInsets.Type.systemBars()
@@ -130,8 +130,43 @@ public class MainActivity extends Activity {
                 return WindowInsets.CONSUMED;
             });
         } else {
-            window.setStatusBarColor(Color.parseColor(BG_COLOR));
-            window.setNavigationBarColor(Color.parseColor(BG_COLOR));
+            window.setStatusBarColor(Color.parseColor(isSystemNight() ? BG_DARK : BG_LIGHT));
+            window.setNavigationBarColor(Color.parseColor(isSystemNight() ? BG_DARK : BG_LIGHT));
+        }
+    }
+
+    private boolean isSystemNight() {
+        int mode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return mode == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /**
+     * Applies the web UI theme to the native shell: window background and the
+     * status/navigation bar icon colour (dark icons on paper, light icons on ink).
+     */
+    private void applyShellTheme(boolean dark) {
+        try {
+            int color = Color.parseColor(dark ? BG_DARK : BG_LIGHT);
+            if (rootView != null) {
+                rootView.setBackgroundColor(color);
+            }
+            if (webView != null) {
+                webView.setBackgroundColor(color);
+            }
+            Window window = getWindow();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                WindowInsetsController controller = window.getInsetsController();
+                if (controller != null) {
+                    int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    controller.setSystemBarsAppearance(dark ? 0 : mask, mask);
+                }
+            } else {
+                window.setStatusBarColor(color);
+                window.setNavigationBarColor(color);
+            }
+        } catch (Exception ignored) {
+            // Never let a theme tweak crash the reader.
         }
     }
 
@@ -208,6 +243,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setReaderOpen(boolean open) {
             readerOpen = open;
+        }
+
+        /** Called by the web UI whenever the reader opens or the theme toggles. */
+        @JavascriptInterface
+        public void setTheme(final boolean dark) {
+            runOnUiThread(() -> applyShellTheme(dark));
         }
 
         @JavascriptInterface

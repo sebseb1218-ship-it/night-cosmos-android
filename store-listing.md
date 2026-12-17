@@ -53,7 +53,7 @@
 |---|---|---|
 | 앱 아이콘 | 512 × 512 PNG, 32-bit | `store-assets/icon-512.png` |
 | 기능 그래픽 | 1024 × 500 PNG/JPG | `store-assets/feature-graphic-1024x500.png` |
-| 휴대폰 스크린샷 (2~8장) | 최소 320px, 최대 3840px | `store-assets/screenshots/` 참고 |
+| 휴대폰 스크린샷 (2~8장) | 최소 320px, 최대 3840px | `store-assets/screenshots-v2/` (에디토리얼 듀얼 테마 UI, 390x844 @3x) 참고 |
 
 스크린샷은 앱 내 웹 UI를 모바일 화면 크기(390×844, 2배 해상도 780×1688)로 캡처한 초안입니다. 실제 기기(에뮬레이터)에서 찍어 교체해도 좋습니다.
 

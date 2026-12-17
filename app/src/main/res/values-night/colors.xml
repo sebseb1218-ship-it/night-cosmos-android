@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quiet night study (dark) palette, used before the web UI reports its theme. -->
+    <color name="cosmos_bg">#11151E</color>
+    <color name="cosmos_bg_top">#0D1017</color>
+    <color name="cosmos_ink">#EAE2D3</color>
+    <color name="cosmos_navy">#D4B475</color>
+    <color name="cosmos_gold">#D4B475</color>
+</resources>

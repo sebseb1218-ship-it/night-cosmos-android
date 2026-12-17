@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cosmos_bg">#070A14</color>
-    <color name="cosmos_bg_top">#0B1026</color>
-    <color name="cosmos_indigo">#818CF8</color>
-    <color name="cosmos_gold">#FBBF24</color>
+    <!-- Paper editorial (light) base; values-night overrides with the night study ink. -->
+    <color name="cosmos_bg">#FAF8F4</color>
+    <color name="cosmos_bg_top">#F3EFE7</color>
+    <color name="cosmos_ink">#1A1B1E</color>
+    <color name="cosmos_navy">#1E2A4A</color>
+    <color name="cosmos_gold">#9A7B3E</color>
 </resources>
