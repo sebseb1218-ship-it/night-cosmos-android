@@ -1,0 +1,77 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Release signing is taken from environment variables so that no keystore
+// credential ever lives in the repository.
+//   RELEASE_STORE_FILE      path to the upload keystore (e.g. from GitHub Secrets)
+//   RELEASE_STORE_PASSWORD  keystore password
+//   RELEASE_KEY_ALIAS       upload key alias
+//   RELEASE_KEY_PASSWORD    upload key password
+// When the keystore is not configured (e.g. the very first pipeline run),
+// the release build falls back to the debug signing config so that the
+// pipeline still produces an installable .apk and .aab for verification.
+def releaseStorePath = System.getenv('RELEASE_STORE_FILE')
+def hasReleaseKeystore = releaseStorePath != null && file(releaseStorePath).exists()
+
+android {
+    namespace 'com.nightcosmos.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.nightcosmos.app'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+        resourceConfigurations += ['ko', 'en']
+    }
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile file(releaseStorePath)
+                storePassword System.getenv('RELEASE_STORE_PASSWORD')
+                keyAlias System.getenv('RELEASE_KEY_ALIAS')
+                keyPassword System.getenv('RELEASE_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ''
+            versionNameSuffix '-debug'
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.getByName('release')
+            } else {
+                // Placeholder signing for pipeline verification only.
+                // Configure the 4 RELEASE_* secrets for a Play Store upload key.
+                signingConfig signingConfigs.debug
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig false
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// Pure framework Java app (no AndroidX) - no external dependencies required.
+dependencies {
+}
